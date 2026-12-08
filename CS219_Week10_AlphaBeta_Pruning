@@ -1,0 +1,241 @@
+
+# USN: 1WA24CS219
+
+import math
+
+print("USN: 1WA24CS219")
+
+# Game Tree
+tree = {
+    "A": {
+        "type": "MAX",
+        "children": {
+            "B": {
+                "type": "MIN",
+                "children": {
+                    "D": {
+                        "type": "MAX",
+                        "children": {
+                            "L1": 10,
+                            "L2": 9
+                        }
+                    },
+                    "E": {
+                        "type": "MAX",
+                        "children": {
+                            "L3": 14,
+                            "L4": 18
+                        }
+                    }
+                }
+            },
+            "C": {
+                "type": "MIN",
+                "children": {
+                    "F": {
+                        "type": "MAX",
+                        "children": {
+                            "L5": 5,
+                            "L6": 4
+                        }
+                    },
+                    "G": {
+                        "type": "MAX",
+                        "children": {
+                            "L7": 50,
+                            "L8": 3
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+# Display Game Tree
+print("\nGame Tree Structure:\n")
+
+print("             A (MAX)")
+print("            /       \\")
+print("       B (MIN)     C (MIN)")
+print("       /    \\       /    \\")
+print("   D (MAX) E (MAX) F (MAX) G (MAX)")
+print("    / \\     / \\    / \\     / \\")
+print("   10  9   14 18   5  4   50  3")
+
+
+# Alpha-Beta Pruning Algorithm
+def alpha_beta(node, name, alpha, beta, depth=0):
+
+    indent = "  " * depth
+
+    # Leaf node
+    if isinstance(node, int):
+        print(indent + "Reached leaf " + name +
+              " with value " + str(node))
+        return node
+
+    node_type = node["type"]
+    children = node["children"]
+
+    print(indent + "Exploring " + node_type +
+          " node " + name +
+          " (depth=" + str(depth) +
+          "), alpha=" + str(alpha) +
+          ", beta=" + str(beta))
+
+    if node_type == "MAX":
+
+        value = -math.inf
+
+        for child_name, child_node in children.items():
+
+            print(indent + "--> Exploring child " +
+                  child_name + " of " + name)
+
+            child_value = alpha_beta(
+                child_node,
+                child_name,
+                alpha,
+                beta,
+                depth + 1
+            )
+
+            value = max(value, child_value)
+            alpha = max(alpha, value)
+
+            print(indent + "Updated MAX node " + name +
+                  ": value=" + str(value) +
+                  ", alpha=" + str(alpha) +
+                  ", beta=" + str(beta))
+
+            # Pruning condition
+            if beta <= alpha:
+                print(indent +
+                      "!!! Pruning at MAX node " + name +
+                      " (beta=" + str(beta) +
+                      " <= alpha=" + str(alpha) + ")")
+
+                remaining = list(children.keys())
+                current_index = remaining.index(child_name)
+
+                for pruned in remaining[current_index + 1:]:
+                    print(indent + "!!! Pruned subtree: " + pruned)
+
+                break
+
+        return value
+
+    else:
+
+        value = math.inf
+
+        for child_name, child_node in children.items():
+
+            print(indent + "--> Exploring child " +
+                  child_name + " of " + name)
+
+            child_value = alpha_beta(
+                child_node,
+                child_name,
+                alpha,
+                beta,
+                depth + 1
+            )
+
+            value = min(value, child_value)
+            beta = min(beta, value)
+
+            print(indent + "Updated MIN node " + name +
+                  ": value=" + str(value) +
+                  ", alpha=" + str(alpha) +
+                  ", beta=" + str(beta))
+
+            # Pruning condition
+            if beta <= alpha:
+                print(indent +
+                      "!!! Pruning at MIN node " + name +
+                      " (beta=" + str(beta) +
+                      " <= alpha=" + str(alpha) + ")")
+
+                remaining = list(children.keys())
+                current_index = remaining.index(child_name)
+
+                for pruned in remaining[current_index + 1:]:
+                    print(indent + "!!! Pruned subtree: " + pruned)
+
+                break
+
+        return value
+
+
+# Main Program
+print("\nStarting Alpha-Beta Pruning...\n")
+
+result = alpha_beta(
+    tree["A"],
+    "A",
+    -math.inf,
+    math.inf
+)
+
+print("\n--------------------------------")
+print("Best achievable value at root (A):", result)
+print("--------------------------------")
+
+OYTPUT:
+
+USN: 1WA24CS219
+
+Game Tree Structure:
+
+             A (MAX)
+            /       \
+       B (MIN)     C (MIN)
+       /    \       /    \
+   D (MAX) E (MAX) F (MAX) G (MAX)
+    / \     / \    / \     / \
+   10  9   14 18   5  4   50  3
+
+Starting Alpha-Beta Pruning...
+
+Exploring MAX node A (depth=0), alpha=-inf, beta=inf
+--> Exploring child B of A
+  Exploring MIN node B (depth=1), alpha=-inf, beta=inf
+  --> Exploring child D of B
+    Exploring MAX node D (depth=2), alpha=-inf, beta=inf
+    --> Exploring child L1 of D
+      Reached leaf L1 with value 10
+    Updated MAX node D: value=10, alpha=10, beta=inf
+    --> Exploring child L2 of D
+      Reached leaf L2 with value 9
+    Updated MAX node D: value=10, alpha=10, beta=inf
+  Updated MIN node B: value=10, alpha=-inf, beta=10
+  --> Exploring child E of B
+    Exploring MAX node E (depth=2), alpha=-inf, beta=10
+    --> Exploring child L3 of E
+      Reached leaf L3 with value 14
+    Updated MAX node E: value=14, alpha=14, beta=10
+    !!! Pruning at MAX node E (beta=10 <= alpha=14)
+    !!! Pruned subtree: L4
+  Updated MIN node B: value=10, alpha=-inf, beta=10
+Updated MAX node A: value=10, alpha=10, beta=inf
+--> Exploring child C of A
+  Exploring MIN node C (depth=1), alpha=10, beta=inf
+  --> Exploring child F of C
+    Exploring MAX node F (depth=2), alpha=10, beta=inf
+    --> Exploring child L5 of F
+      Reached leaf L5 with value 5
+    Updated MAX node F: value=5, alpha=10, beta=inf
+    --> Exploring child L6 of F
+      Reached leaf L6 with value 4
+    Updated MAX node F: value=5, alpha=10, beta=inf
+  Updated MIN node C: value=5, alpha=10, beta=5
+  !!! Pruning at MIN node C (beta=5 <= alpha=10)
+  !!! Pruned subtree: G
+Updated MAX node A: value=10, alpha=10, beta=inf
+
+--------------------------------
+Best achievable value at root (A): 10
+--------------------------------
